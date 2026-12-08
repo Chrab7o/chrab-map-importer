@@ -1,0 +1,38 @@
+name: Release
+
+# Push a tag like v0.2.0 to publish a release. The tag sets the module version.
+# Foundry installs from the "latest" release assets named in module.json:
+#   releases/latest/download/module.json
+#   releases/latest/download/module.zip
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build module.json and module.zip
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          jq --arg v "$version" '.version = $v' module.json > module.stamped.json
+          mv module.stamped.json module.json
+          zip -qr module.zip module.json README.md scripts css templates
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            module.json
+            module.zip
