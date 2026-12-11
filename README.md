@@ -26,11 +26,12 @@ A folder junction works too, so edits here show up in Foundry after a reload.
 `.chrabmap` is JSON. Positions are image pixels relative to the map's top-left corner.
 
 ```
-format "chrab-map", version 1, name
+format "chrab-map", version 2 (1 still works), name
 grid    { cells: {x, y}, pixels_per_grid, distance, units }
 darkness  0 to 1
 walls   [ Foundry wall data: c, move, sight, light, sound, dir, door, ds ]
 lights  [ Foundry light data: x, y, rotation, walls, vision, hidden, config ]
+regions [ optional, Foundry Region data: name, color, shapes (pixel rectangles), behaviors (difficult terrain) ]
 image   base64 PNG
 ```
 

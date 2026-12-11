@@ -6,7 +6,8 @@
  */
 
 export const FORMAT = "chrab-map";
-export const MAX_VERSION = 1;
+// Version 2 adds the optional `regions` list (difficult terrain). Version 1 files still load.
+export const MAX_VERSION = 2;
 
 /** A fixed id for the scene's single level: Foundry v14 keeps the background image on a level. */
 export const LEVEL_ID = "chrabLevel000000";
@@ -33,6 +34,7 @@ export function validateMap(map) {
   }
   if (!Array.isArray(map.walls)) throw new Error("The map has no wall list.");
   if (!Array.isArray(map.lights)) throw new Error("The map has no light list.");
+  if (map.regions !== undefined && !Array.isArray(map.regions)) throw new Error("The map's region list is not a list.");
   if (typeof map.image !== "string" || !map.image.length) throw new Error("The map has no image.");
 }
 
@@ -45,7 +47,8 @@ export function describeMap(map) {
   const { x, y } = map.grid.cells;
   const terrain = map.walls.filter(w => w.sight === 10).length;
   const doors = map.walls.filter(w => w.door).length;
-  return `${x} x ${y} squares, ${map.walls.length} walls (${terrain} terrain, ${doors} doors), ${map.lights.length} lights`;
+  const regions = (map.regions ?? []).length;
+  return `${x} x ${y} squares, ${map.walls.length} walls (${terrain} terrain, ${doors} doors), ${map.lights.length} lights, ${regions} regions`;
 }
 
 /**
@@ -84,6 +87,13 @@ export function buildSceneData(map, { name, imageSrc, padding = 0.25, offset = {
     levels: [LEVEL_ID]
   }));
 
+  // Regions (difficult terrain): shapes are in image pixels like walls, so they move by the same offset.
+  const regions = (map.regions ?? []).map(reg => ({
+    ...reg,
+    shapes: reg.shapes.map(sh => ({ ...sh, x: Math.round(sh.x + ox), y: Math.round(sh.y + oy) })),
+    levels: [LEVEL_ID]
+  }));
+
   return {
     name,
     padding,
@@ -99,7 +109,8 @@ export function buildSceneData(map, { name, imageSrc, padding = 0.25, offset = {
     environment: { darknessLevel: map.darkness ?? 0 },
     levels: [{ _id: LEVEL_ID, name: "Map", background: { src: imageSrc } }],
     walls,
-    lights
+    lights,
+    regions
   };
 }
 

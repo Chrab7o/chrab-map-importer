@@ -80,7 +80,7 @@ async function uploadImage(map, sceneName, path) {
 /** Builds the scene (shifting walls and lights by the scene's padding offset) and creates it. */
 async function createScene(map, { name, imageSrc, padding }) {
   // Foundry works out the padding offset from the scene's size, so ask it with an empty scene first.
-  const empty = { ...buildSceneData(map, { name, imageSrc, padding }), walls: [], lights: [] };
+  const empty = { ...buildSceneData(map, { name, imageSrc, padding }), walls: [], lights: [], regions: [] };
   const dims = new Scene(foundry.utils.deepClone(empty)).getDimensions();
   const data = buildSceneData(map, { name, imageSrc, padding, offset: { x: dims.sceneX, y: dims.sceneY } });
   const scene = await Scene.create(data);
