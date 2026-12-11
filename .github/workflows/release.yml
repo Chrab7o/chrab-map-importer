@@ -1,17 +1,31 @@
 name: Release
 
-# Push a tag like v0.2.0 to publish a release. The tag sets the module version.
-# Foundry installs from the "latest" release assets named in module.json:
+# Every push to main publishes a release, so Foundry's "Check for updates" always sees the newest
+# module (no tag to push by hand). The version is the major.minor in module.json plus the run
+# number: with "0.2.0" in module.json, pushes become 0.2.1, 0.2.2, ... Bump the minor in
+# module.json (e.g. to 0.3.0) when you want a new series. Foundry installs from the "latest"
+# release assets named in module.json:
 #   releases/latest/download/module.json
 #   releases/latest/download/module.zip
 
 on:
   push:
-    tags:
-      - "v*"
+    branches: [main]
+    paths:
+      - "module.json"
+      - "scripts/**"
+      - "css/**"
+      - "templates/**"
+      - "README.md"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -19,19 +33,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build module.json and module.zip
+      - name: Work out the version
+        id: version
         env:
-          TAG: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
           set -euo pipefail
-          version="${TAG#v}"
-          jq --arg v "$version" '.version = $v' module.json > module.stamped.json
+          base=$(jq -r .version module.json)
+          version="${base%.*}.$RUN_NUMBER"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Releasing $version"
+
+      - name: Build module.json and module.zip
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          jq --arg v "$VERSION" '.version = $v' module.json > module.stamped.json
           mv module.stamped.json module.json
           zip -qr module.zip module.json README.md scripts css templates
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ steps.version.outputs.version }}
+          make_latest: true
           generate_release_notes: true
           files: |
             module.json

@@ -1,8 +1,8 @@
 {
   "id": "chrab-map-importer",
   "title": "Chrab Map Importer",
-  "description": "Imports maps made with Chrab Map Maker (.chrabmap) as ready-to-play scenes: the map image, exact walls (solid, terrain, invisible, ethereal, doors, secret doors) and lights.",
-  "version": "0.1.0",
+  "description": "Imports maps made with Chrab Map Maker (.chrabmap) as ready-to-play scenes: the map image, exact walls (solid, terrain, invisible, ethereal, doors, secret doors), lights and difficult-terrain regions.",
+  "version": "0.2.0",
   "url": "https://github.com/Chrab7o/chrab-map-importer",
   "manifest": "https://github.com/Chrab7o/chrab-map-importer/releases/latest/download/module.json",
   "download": "https://github.com/Chrab7o/chrab-map-importer/releases/latest/download/module.zip",
